@@ -145,6 +145,36 @@ const sfxGift=()=>{tone(880,.12);tone(1320,.18,.07)};
 const sfxCard=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.28,i*.09))};
 const sfxEnd=()=>{[523,523,523,659,784,784,880,1047].forEach((f,i)=>tone(f,.3,i*.13))};
 
+
+/* ---------- Maschera da ragno (cinema) ---------- */
+let MASK=false;
+function webLines(c,cx,cy,rad){
+  c.strokeStyle='#14090b';c.lineWidth=.7;c.lineCap='round';
+  for(let a=0;a<12;a++){const an=a*Math.PI/6;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(an)*rad,cy+Math.sin(an)*rad);c.stroke()}
+  for(const r of[rad*.3,rad*.55,rad*.8]){c.beginPath();
+    for(let a=0;a<=12;a++){const an=a*Math.PI/6,rr2=r*(a%2?.88:1);const x=cx+Math.cos(an)*rr2,y=cy+Math.sin(an)*rr2;a?c.lineTo(x,y):c.moveTo(x,y)}
+    c.stroke()}
+}
+function spiderEye(c,x,y,k,sc){
+  c.fillStyle='#fff';c.strokeStyle='#14090b';c.lineWidth=1.1*sc;c.beginPath();
+  c.moveTo(x+k*8*sc,y-3.5*sc);c.lineTo(x+k*1*sc,y+.6*sc);c.lineTo(x+k*2.4*sc,y+3.6*sc);c.lineTo(x+k*8.2*sc,y+.2*sc);c.closePath();c.fill();c.stroke();
+}
+function girlMask(c){
+  c.save();c.beginPath();c.ellipse(0,-62,15.3,16.2,0,0,7);c.clip();
+  c.fillStyle='#d3202f';c.fillRect(-20,-82,40,40);
+  webLines(c,0,-62.3,19);
+  c.restore();
+  c.fillStyle='#d3202f';c.globalAlpha=.0;c.globalAlpha=1;
+  spiderEye(c,0,-62.5,-1,1);spiderEye(c,0,-62.5,1,1);
+}
+function dogMask(c){
+  c.save();c.beginPath();c.arc(14.5,-26,7.9,0,7);c.clip();
+  c.fillStyle='#d3202f';c.fillRect(5,-36,20,20);
+  webLines(c,16,-27,11);
+  c.restore();
+  spiderEye(c,14.2,-28,1,.8);
+}
+
 /* ---------- Giorgia ---------- */
 function drawGiorgia(c,x,y,face,ph,s,moving){
   c.save();c.translate(x,y);c.scale(s*face,s);
@@ -205,6 +235,7 @@ function drawGiorgia(c,x,y,face,ph,s,moving){
   c.beginPath();c.moveTo(0,-78);c.bezierCurveTo(13,-78.5,18,-68,16.8,-54.5);c.bezierCurveTo(13.5,-60,11.5,-66,9,-69.5);
   c.bezierCurveTo(6,-71.5,2.5,-72.5,0,-72.5);c.closePath();c.fill();
   c.strokeStyle='rgba(255,255,255,.14)';c.lineWidth=1;c.beginPath();c.moveTo(-12,-72);c.quadraticCurveTo(-16,-64,-15,-58);c.stroke();
+  if(MASK)girlMask(c);
   // orecchini a cerchio
   c.strokeStyle='#eab84a';c.lineWidth=1.3;
   for(const k of[-1,1]){c.beginPath();c.arc(k*15.8,-50,3,0,7);c.stroke()}
@@ -254,11 +285,12 @@ function drawPoodle(c,x,y,face,ph,s,moving){
   c.fillStyle=DOG_SHADE;c.beginPath();c.ellipse(9.5,-21.5,4.8,8.6,.12,0,7);c.fill();
   c.fillStyle=DOG_FUR;[[9,-26,3.8],[10,-21,3.6],[9,-16,3.4]].forEach(([fx,fy,r])=>fluff(c,fx,fy,r));
   curls(c,[[9,-23,1.6],[10.5,-18.5,1.5]]);
+  if(MASK)dogMask(c);
   // muso
   c.fillStyle=DOG_LIGHT;c.beginPath();c.ellipse(20.5,-23.6,5.6,4,0,0,7);c.fill();
   c.fillStyle='#241a18';c.beginPath();c.ellipse(25,-25,2.3,1.8,0,0,7);c.fill();
-  fluff(c,17.4,-28,1.55);c.fillStyle='#fff';fluff(c,17.8,-28.5,.55);
-  c.strokeStyle=DOG_SHADE;c.lineWidth=2.4;c.beginPath();c.moveTo(14.5,-31);c.quadraticCurveTo(17.5,-32,20,-30.4);c.stroke();
+  if(!MASK){fluff(c,17.4,-28,1.55);c.fillStyle='#fff';fluff(c,17.8,-28.5,.55);
+  c.strokeStyle=DOG_SHADE;c.lineWidth=2.4;c.beginPath();c.moveTo(14.5,-31);c.quadraticCurveTo(17.5,-32,20,-30.4);c.stroke()}
   c.strokeStyle='#241a18';c.lineWidth=.8;c.beginPath();c.moveTo(21,-22.2);c.quadraticCurveTo(23,-21,24.2,-22.6);c.stroke();
   if(moving){c.fillStyle='#ff7b8a';c.beginPath();c.ellipse(22.4,-20.4,1.5,2.3,0,0,7);c.fill()}
   c.restore();
@@ -290,13 +322,15 @@ const inp={l:false,r:false};
 let parts=[],flakes=Array.from({length:70},()=>({x:R()*W,y:R()*H,r:R()*2+.8,v:R()*25+18,ph:R()*6}));
 let fwT=0;
 
-function reset(){dogX=24;dogFace=1;px=60;face=1;doneIdx=0;score=0;makeGifts();parts=[];fwT=0}
+function reset(){MASK=false;dogX=24;dogFace=1;px=60;face=1;doneIdx=0;score=0;makeGifts();parts=[];fwT=0}
 const $=id=>document.getElementById(id);
 function show(id,on){$(id).classList.toggle('show',on)}
 function setCtl(on){$('bl').classList.toggle('show',on);$('br').classList.toggle('show',on)}
 
 let introT=0;
-function showIntro(){$('intro').classList.add('show');clearTimeout(introT);introT=setTimeout(hideIntro,7000)}
+const INTRO_HTML=$('intro').innerHTML;
+function say(html,ms){const e=$('intro');e.innerHTML=html;e.classList.add('show');clearTimeout(introT);introT=setTimeout(hideIntro,ms)}
+function showIntro(){say(INTRO_HTML,7000)}
 function hideIntro(){$('intro').classList.remove('show')}
 $('start').onclick=()=>{initAudio();sfxGift();reset();state='play';show('title',false);setCtl(true);showIntro()};
 $('cn').onclick=()=>{
@@ -348,6 +382,9 @@ function update(dt){
   for(const p of parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt}
   parts=parts.filter(p=>p.life>0);
   {const dd=(px-face*40)-dogX;dogX+=dd*Math.min(1,dt*4);dogMoving=Math.abs(dd)>3;if(Math.abs(dd)>3)dogFace=Math.sign(dd);if(dogMoving)dph+=dt*17}
+  {const want=(state==='play'||state==='card')&&Math.abs(px-STATIONS[3].x)<250;
+   if(want!==MASK){MASK=want;if(want){say('Si va al cinema! 🕷️<small>Giorgia e il cane indossano la maschera</small>',3500);
+     burst(px,PY-60,['#d3202f','#fff','#14090b'],26,110);burst(dogX,PY-30,['#d3202f','#fff'],14,80)}}}
   moving=false;
   if(state==='play'){
     const d=(inp.r?1:0)-(inp.l?1:0);
